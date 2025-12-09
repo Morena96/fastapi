@@ -1,5 +1,4 @@
 import re
-import warnings
 from dataclasses import is_dataclass
 from typing import (
     TYPE_CHECKING,
@@ -199,21 +198,6 @@ def create_cloned_field(
     new_field.shape = field.shape  # type: ignore[attr-defined]
     new_field.populate_validators()  # type: ignore[attr-defined]
     return new_field
-
-
-def generate_operation_id_for_path(
-    *, name: str, path: str, method: str
-) -> str:  # pragma: nocover
-    warnings.warn(
-        "fastapi.utils.generate_operation_id_for_path() was deprecated, "
-        "it is not used internally, and will be removed soon",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-    operation_id = f"{name}{path}"
-    operation_id = re.sub(r"\W", "_", operation_id)
-    operation_id = f"{operation_id}_{method.lower()}"
-    return operation_id
 
 
 def generate_unique_id(route: "APIRoute") -> str:

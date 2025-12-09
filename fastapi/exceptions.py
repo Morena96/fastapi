@@ -24,7 +24,9 @@ class HTTPException(StarletteHTTPException):
     Read more about it in the
     [FastAPI docs for Handling Errors](https://fastapi.tiangolo.com/tutorial/handling-errors/).
 
-    ## Example
+    ## Examples
+
+    ### Basic Usage
 
     ```python
     from fastapi import FastAPI, HTTPException
@@ -39,6 +41,63 @@ class HTTPException(StarletteHTTPException):
         if item_id not in items:
             raise HTTPException(status_code=404, detail="Item not found")
         return {"item": items[item_id]}
+    ```
+
+    ### With Custom Headers
+
+    ```python
+    from fastapi import FastAPI, HTTPException
+
+    app = FastAPI()
+
+
+    @app.get("/protected")
+    async def protected_route():
+        raise HTTPException(
+            status_code=403,
+            detail="Not enough permissions",
+            headers={"X-Error": "There goes my error"},
+        )
+    ```
+
+    ### With Different Status Codes
+
+    ```python
+    from fastapi import FastAPI, HTTPException, status
+
+    app = FastAPI()
+
+
+    @app.post("/items/")
+    async def create_item(name: str):
+        if not name:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Name cannot be empty",
+            )
+        # ... create item
+    ```
+
+    ### With Structured Detail
+
+    ```python
+    from fastapi import FastAPI, HTTPException
+
+    app = FastAPI()
+
+
+    @app.get("/users/{user_id}")
+    async def get_user(user_id: int):
+        if user_id < 1:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "error": "Invalid user ID",
+                    "message": "User ID must be a positive integer",
+                    "received": user_id,
+                },
+            )
+        # ... get user
     ```
     """
 
@@ -83,7 +142,9 @@ class WebSocketException(StarletteWebSocketException):
     Read more about it in the
     [FastAPI docs for WebSockets](https://fastapi.tiangolo.com/advanced/websockets/).
 
-    ## Example
+    ## Examples
+
+    ### Basic Usage with Authentication
 
     ```python
     from typing import Annotated
@@ -112,6 +173,44 @@ class WebSocketException(StarletteWebSocketException):
             data = await websocket.receive_text()
             await websocket.send_text(f"Session cookie is: {session}")
             await websocket.send_text(f"Message text was: {data}, for item ID: {item_id}")
+    ```
+
+    ### With Custom Reason
+
+    ```python
+    from fastapi import FastAPI, WebSocket, WebSocketException, status
+
+    app = FastAPI()
+
+
+    @app.websocket("/ws")
+    async def websocket_endpoint(websocket: WebSocket):
+        # Check some condition
+        if not is_authorized(websocket):
+            raise WebSocketException(
+                code=status.WS_1008_POLICY_VIOLATION,
+                reason="Authentication required",
+            )
+        await websocket.accept()
+        # ... handle websocket
+    ```
+
+    ### Common Status Codes
+
+    ```python
+    from fastapi import WebSocketException, status
+
+    # Normal closure
+    raise WebSocketException(code=status.WS_1000_NORMAL_CLOSURE)
+
+    # Going away (server shutdown)
+    raise WebSocketException(code=status.WS_1001_GOING_AWAY)
+
+    # Policy violation
+    raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION)
+
+    # Internal error
+    raise WebSocketException(code=status.WS_1011_INTERNAL_ERROR)
     ```
     """
 
